@@ -1,7 +1,7 @@
 name: Make Android App
 
 on:
-  workflow_dispatch: # Σου δίνει κουμπί για να το τρέχεις όποτε θέλεις
+  workflow_dispatch:
 
 jobs:
   build-apk:
@@ -14,21 +14,23 @@ jobs:
       - name: Εγκατάσταση Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Εγκατάσταση Java 17
+      - name: Εγκατάσταση Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
+
+      - name: Build παιχνιδιού (React / Vite)
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
 
       - name: Προετοιμασία Capacitor & Android
         run: |
-          mkdir -p www
-          cp -r *.html *.css *.js assets images sounds www/ 2>/dev/null || true
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "MyGame" "com.scarfacegre.game" --web-dir=www
+          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
+          npx cap init "Ghost of Tsushima" "com.scarfacegre.tsushima" --web-dir=dist
           npx cap add android
 
       - name: Δημιουργία APK
@@ -40,5 +42,5 @@ jobs:
       - name: Αποθήκευση APK
         uses: actions/upload-artifact@v4
         with:
-          name: Android-Game-APK
+          name: Ghost-of-Tsushima-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
