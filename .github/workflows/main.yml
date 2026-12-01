@@ -1,0 +1,44 @@
+name: Make Android App
+
+on:
+  workflow_dispatch: # Σου δίνει κουμπί για να το τρέχεις όποτε θέλεις
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Λήψη κώδικα
+        uses: actions/checkout@v4
+
+      - name: Εγκατάσταση Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Εγκατάσταση Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Προετοιμασία Capacitor & Android
+        run: |
+          mkdir -p www
+          cp -r *.html *.css *.js assets images sounds www/ 2>/dev/null || true
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "MyGame" "com.scarfacegre.game" --web-dir=www
+          npx cap add android
+
+      - name: Δημιουργία APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Αποθήκευση APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-Game-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
